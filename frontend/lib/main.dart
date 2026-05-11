@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/home/home_content.dart';
 import 'package:frontend/home/home_page.dart';
+import 'package:frontend/profile/profile_page.dart';
 import 'package:frontend/screens/splash.dart';
 import 'package:frontend/screens/welcome.dart';
 

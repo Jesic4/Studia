@@ -5,15 +5,15 @@ import 'task_item.dart';
 
 class HomeContent extends StatefulWidget {
   final List<TaskItem> tasks;
-  final List<PersonaItem> personas; 
+  final List<PersonaItem> personas;
   final Function(TaskItem) onDelete;
   final Function(TaskItem) onDone;
   final Function(TaskItem) onEdit;
-  
+
   const HomeContent({
-    Key? key, 
-    required this.tasks, 
-    required this.personas, 
+    Key? key,
+    required this.tasks,
+    required this.personas,
     required this.onDelete,
     required this.onDone,
     required this.onEdit,
@@ -33,23 +33,37 @@ class _HomeContentState extends State<HomeContent> {
     }
 
     PersonaItem selectedPersona = widget.personas[_selectedCategoryIndex];
-    List<TaskItem> filteredTasks = widget.tasks.where((task) => task.persona.label == selectedPersona.label).toList();
+
+    List<TaskItem> filteredTasks = widget.tasks
+        .where((task) => task.persona.label == selectedPersona.label)
+        .toList();
 
     filteredTasks.sort((a, b) {
+      if (a.isCompleted != b.isCompleted) {
+        return a.isCompleted ? 1 : -1;
+      }
+
       DateTime parseDate(String dateStr) {
         if (dateStr == 'No Date' || dateStr.isEmpty) return DateTime(2100);
         try {
           List<String> parts = dateStr.split('/');
-          if (parts.length == 3) return DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+          if (parts.length == 3) {
+            return DateTime(
+              int.parse(parts[2]),
+              int.parse(parts[1]),
+              int.parse(parts[0]),
+            );
+          }
         } catch (e) {}
         return DateTime(2100);
       }
+
       return parseDate(a.deadline).compareTo(parseDate(b.deadline));
     });
 
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20.0), 
+        padding: const EdgeInsets.symmetric(vertical: 20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -59,16 +73,30 @@ class _HomeContentState extends State<HomeContent> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 10),
-                  Text('Hi, User', style: GoogleFonts.inter(fontSize: 32, fontWeight: FontWeight.w800, color: const Color(0xFF2D2D2D))),
+                  Text(
+                    'Hi, User',
+                    style: GoogleFonts.inter(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF2D2D2D),
+                    ),
+                  ),
                   const SizedBox(height: 6),
-                  Text("Let's finish our task together!", style: GoogleFonts.inter(fontSize: 16, color: const Color(0xFF7A7A7A), fontWeight: FontWeight.w500)),
+                  Text(
+                    "Let's finish our task together!",
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      color: const Color(0xFF7A7A7A),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20.0), 
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
               clipBehavior: Clip.none,
               child: Row(
                 children: List.generate(widget.personas.length, (index) {
@@ -79,26 +107,33 @@ class _HomeContentState extends State<HomeContent> {
                     child: GestureDetector(
                       onTap: () => setState(() => _selectedCategoryIndex = index),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
-                          color: isSelected ? category.activeColor : Colors.white, 
-                          borderRadius: BorderRadius.circular(25), 
-                          border: isSelected ? null : Border.all(color: Colors.grey.shade300)
+                          color: isSelected ? category.activeColor : Colors.white,
+                          borderRadius: BorderRadius.circular(25),
+                          border: isSelected
+                              ? null
+                              : Border.all(color: Colors.grey.shade300),
                         ),
                         child: Row(
-                          mainAxisSize: MainAxisSize.min, 
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(category.emoji, style: const TextStyle(fontSize: 14)), 
-                            const SizedBox(width: 6), 
+                            Text(category.emoji, style: const TextStyle(fontSize: 14)),
+                            const SizedBox(width: 6),
                             Text(
-                              category.label, 
+                              category.label,
                               style: GoogleFonts.inter(
-                                color: const Color(0xFF2D2D2D), 
-                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600, 
-                                fontSize: 14
-                              )
-                            )
-                          ]
+                                color: const Color(0xFF2D2D2D),
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w600,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -109,10 +144,40 @@ class _HomeContentState extends State<HomeContent> {
             const SizedBox(height: 20),
             Divider(color: Colors.grey.shade200, thickness: 1),
             const SizedBox(height: 10),
-            if (filteredTasks.isEmpty) 
-              Padding(padding: const EdgeInsets.only(top: 60.0, left: 40.0, right: 40.0), child: Center(child: Text("No tasks yet. Even your lazy persona is bored.", textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 16, color: const Color(0xFF7A7A7A), fontWeight: FontWeight.w500, height: 1.5))))
+            if (filteredTasks.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 60.0, left: 40.0, right: 40.0),
+                child: Center(
+                  child: Text(
+                    "No tasks yet. Even your lazy persona is bored.",
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      color: const Color(0xFF7A7A7A),
+                      fontWeight: FontWeight.w500,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              )
             else
-              Column(children: filteredTasks.map((task) => Padding(padding: const EdgeInsets.only(bottom: 16.0, left: 20.0, right: 20.0), child: TaskCardWidget(task: task, onDelete: () => widget.onDelete(task), onDone: () => widget.onDone(task), onEdit: () => widget.onEdit(task)))).toList()),
+              Column(
+                children: filteredTasks.map((task) {
+                  return Padding(
+                    padding: const EdgeInsets.only(
+                      bottom: 16.0,
+                      left: 20.0,
+                      right: 20.0,
+                    ),
+                    child: TaskCardWidget(
+                      task: task,
+                      onDelete: () => widget.onDelete(task),
+                      onDone: () => widget.onDone(task),
+                      onEdit: () => widget.onEdit(task),
+                    ),
+                  );
+                }).toList(),
+              ),
           ],
         ),
       ),
@@ -126,7 +191,13 @@ class TaskCardWidget extends StatefulWidget {
   final VoidCallback onDone;
   final VoidCallback onEdit;
 
-  const TaskCardWidget({Key? key, required this.task, required this.onDelete, required this.onDone, required this.onEdit}) : super(key: key);
+  const TaskCardWidget({
+    Key? key,
+    required this.task,
+    required this.onDelete,
+    required this.onDone,
+    required this.onEdit,
+  }) : super(key: key);
 
   @override
   State<TaskCardWidget> createState() => _TaskCardWidgetState();
@@ -138,7 +209,17 @@ class _TaskCardWidgetState extends State<TaskCardWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4))]),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          )
+        ],
+      ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: AnimatedSize(
@@ -149,17 +230,115 @@ class _TaskCardWidgetState extends State<TaskCardWidget> {
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min, 
+              mainAxisSize: MainAxisSize.min,
               children: [
                 GestureDetector(
                   onTap: () => setState(() => _isCardExpanded = !_isCardExpanded),
-                  behavior: HitTestBehavior.opaque, 
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Expanded(child: Text(widget.task.title, style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w800, color: const Color(0xFF2D2D2D)), overflow: TextOverflow.ellipsis)), Icon(_isCardExpanded ? Icons.expand_less : Icons.expand_more, color: Colors.grey)]),
+                  behavior: HitTestBehavior.opaque,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          widget.task.title,
+                          style: GoogleFonts.inter(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: widget.task.isCompleted
+                                ? Colors.grey.shade500
+                                : const Color(0xFF2D2D2D),
+                            decoration: widget.task.isCompleted
+                                ? TextDecoration.lineThrough
+                                : TextDecoration.none,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Icon(
+                        _isCardExpanded ? Icons.expand_less : Icons.expand_more,
+                        color: Colors.grey,
+                      ),
+                    ],
+                  ),
                 ),
-                if (_isCardExpanded && widget.task.description.isNotEmpty) ...[const SizedBox(height: 8), Text(widget.task.description, style: GoogleFonts.inter(fontSize: 14, color: const Color(0xFF7A7A7A), fontWeight: FontWeight.w500)), const SizedBox(height: 16), Divider(color: Colors.grey.shade200, thickness: 1)],
+                if (_isCardExpanded && widget.task.description.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    widget.task.description,
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      color: const Color(0xFF7A7A7A),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Divider(color: Colors.grey.shade200, thickness: 1),
+                ],
                 SizedBox(height: _isCardExpanded ? 16 : 12),
-                Row(children: [const Icon(Icons.access_time, size: 18, color: Color(0xFF7A7A7A)), const SizedBox(width: 6), Text(widget.task.deadline, style: GoogleFonts.inter(fontSize: 14, color: const Color(0xFF7A7A7A), fontWeight: FontWeight.w500)), const SizedBox(width: 16), Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: widget.task.persona.activeColor, borderRadius: BorderRadius.circular(20)), child: Text('${widget.task.persona.emoji} ${widget.task.persona.label}', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF2D2D2D))))]),
-                if (_isCardExpanded) ...[const SizedBox(height: 16), Divider(color: Colors.grey.shade200, thickness: 1), const SizedBox(height: 16), Row(children: [_buildActionButton('Done', Icons.check, const Color(0xFFFFCBE1), const Color(0xFF2D2D2D), widget.onDone), const SizedBox(width: 8), _buildActionButton('Edit', Icons.edit_outlined, const Color(0xFFCDE8FC), const Color(0xFF2D2D2D), widget.onEdit), const SizedBox(width: 8), _buildActionButton('Delete', Icons.delete_outline, const Color(0xFFFFF0F0), const Color(0xFFD32F2F), widget.onDelete)])],
+                Row(
+                  children: [
+                    const Icon(Icons.access_time, size: 18, color: Color(0xFF7A7A7A)),
+                    const SizedBox(width: 6),
+                    Text(
+                      widget.task.deadline,
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        color: const Color(0xFF7A7A7A),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: widget.task.persona.activeColor,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '${widget.task.persona.emoji} ${widget.task.persona.label}',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF2D2D2D),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (_isCardExpanded) ...[
+                  const SizedBox(height: 16),
+                  Divider(color: Colors.grey.shade200, thickness: 1),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      if (!widget.task.isCompleted) ...[
+                        _buildActionButton(
+                          'Done',
+                          Icons.check,
+                          const Color(0xFFFFCBE1),
+                          const Color(0xFF2D2D2D),
+                          widget.onDone,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildActionButton(
+                          'Edit',
+                          Icons.edit_outlined,
+                          const Color(0xFFCDE8FC),
+                          const Color(0xFF2D2D2D),
+                          widget.onEdit,
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      _buildActionButton(
+                        'Delete',
+                        Icons.delete_outline,
+                        const Color(0xFFFFF0F0),
+                        const Color(0xFFD32F2F),
+                        widget.onDelete,
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -168,5 +347,39 @@ class _TaskCardWidgetState extends State<TaskCardWidget> {
     );
   }
 
-  Widget _buildActionButton(String label, IconData icon, Color bgColor, Color textColor, VoidCallback onTap) => Expanded(child: GestureDetector(onTap: onTap, child: Container(padding: const EdgeInsets.symmetric(vertical: 12), decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(20)), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(icon, size: 18, color: textColor), const SizedBox(width: 4), Text(label, style: GoogleFonts.inter(color: textColor, fontWeight: FontWeight.bold, fontSize: 13))]))));
+  Widget _buildActionButton(
+    String label,
+    IconData icon,
+    Color bgColor,
+    Color textColor,
+    VoidCallback onTap,
+  ) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: textColor),
+              const SizedBox(width: 4),
+              Text(
+                label,
+                style: GoogleFonts.inter(
+                  color: textColor,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

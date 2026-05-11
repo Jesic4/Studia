@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/profile/profile_page.dart';
+import 'package:frontend/stats/stats_page.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'home_content.dart'; 
@@ -28,14 +30,61 @@ class _HomePageState extends State<HomePage> {
   void _deleteTask(TaskItem task) => setState(() => _myTasks.remove(task));
 
   void _markAsDone(TaskItem task) {
-    setState(() => _myTasks.remove(task));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Task "${task.title}" completed! 🎀'), 
-        backgroundColor: const Color(0xFFFF78AB)
+  setState(() {
+    task.isCompleted = true;
+  });
+
+  OverlayState? overlayState = Overlay.of(context);
+  late OverlayEntry overlayEntry;
+
+  overlayEntry = OverlayEntry(
+    builder: (context) => Positioned(
+      top: MediaQuery.of(context).padding.top + 10,
+      left: 20,
+      right: 20,
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE8F5E9),
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: const Color(0xFFC8E6C9), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              )
+            ],
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.check_circle, color: Color(0xFF2E7D32), size: 24),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Task marked as done! 🎉',
+                  style: GoogleFonts.inter(
+                    color: const Color(0xFF1B5E20),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-    );
-  }
+    ),
+  );
+
+  overlayState.insert(overlayEntry);
+
+  Future.delayed(const Duration(seconds: 2), () {
+    overlayEntry.remove();
+  });
+}
 
   void _editTask(TaskItem task) async {
     final int index = _myTasks.indexOf(task);
@@ -82,8 +131,10 @@ class _HomePageState extends State<HomePage> {
         onDeletePersona: (p) => setState(() => _myPersonas.remove(p)),
         onEditPersona: _editPersona,
       ),
-      Center(child: Text("Stats Page", style: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w800))),
-      Center(child: Text("Profile Page", style: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w800))),
+      StatsPage(
+        tasks: _myTasks, 
+        personas: _myPersonas),
+      const ProfilePage(),
     ];
 
     return Scaffold(
