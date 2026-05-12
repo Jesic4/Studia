@@ -3,15 +3,22 @@ import 'package:google_fonts/google_fonts.dart';
 import 'edit_profile_page.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  final String initialName;
+  const ProfilePage({super.key, required this.initialName});
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  String _name = 'Jesica Priscila';
+  late String _name;
   String _bio = 'Study enthusiast 🌷';
+
+  @override
+  void initState() {
+    super.initState();
+    _name = widget.initialName;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,8 +28,18 @@ class _ProfilePageState extends State<ProfilePage> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20.0),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 40),
+              const SizedBox(height: 30),
+              Text(
+                'Your Profile',
+                style: GoogleFonts.inter(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF2D2D2D),
+                ),
+              ),
+              const SizedBox(height: 24),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(24),

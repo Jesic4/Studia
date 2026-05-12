@@ -1,8 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:frontend/home/home_page.dart'; 
 
-class Welcome extends StatelessWidget {
+class Welcome extends StatefulWidget {
   const Welcome({super.key});
+
+  @override
+  State<Welcome> createState() => _WelcomeState();
+}
+
+class _WelcomeState extends State<Welcome> {
+  final TextEditingController _nameController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +62,8 @@ class Welcome extends StatelessWidget {
               ),
               const Spacer(flex: 1),
               TextField(
-                textAlign: TextAlign.center, // This centers the input and hint text
+                controller: _nameController,
+                textAlign: TextAlign.center,
                 decoration: InputDecoration(
                   hintText: 'Enter your name',
                   hintStyle: GoogleFonts.inter(color: Colors.grey[400]),
@@ -70,7 +85,16 @@ class Welcome extends StatelessWidget {
                 width: double.infinity,
                 height: 70,
                 child: ElevatedButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    if (_nameController.text.trim().isNotEmpty) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => HomePage(userName: _nameController.text),
+                        ),
+                      );
+                    }
+                  },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFFFC1E3),
                     foregroundColor: const Color(0xFF333333),

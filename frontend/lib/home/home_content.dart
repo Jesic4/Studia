@@ -4,6 +4,7 @@ import 'persona_item.dart';
 import 'task_item.dart';
 
 class HomeContent extends StatefulWidget {
+  final String name;
   final List<TaskItem> tasks;
   final List<PersonaItem> personas;
   final Function(TaskItem) onDelete;
@@ -12,6 +13,7 @@ class HomeContent extends StatefulWidget {
 
   const HomeContent({
     Key? key,
+    required this.name,
     required this.tasks,
     required this.personas,
     required this.onDelete,
@@ -74,7 +76,7 @@ class _HomeContentState extends State<HomeContent> {
                 children: [
                   const SizedBox(height: 10),
                   Text(
-                    'Hi, User',
+                    'Hi, ${widget.name}',
                     style: GoogleFonts.inter(
                       fontSize: 32,
                       fontWeight: FontWeight.w800,
@@ -97,7 +99,6 @@ class _HomeContentState extends State<HomeContent> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              clipBehavior: Clip.none,
               child: Row(
                 children: List.generate(widget.personas.length, (index) {
                   final category = widget.personas[index];

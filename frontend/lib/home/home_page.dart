@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:frontend/profile/profile_page.dart';
 import 'package:frontend/stats/stats_page.dart';
 import 'package:google_fonts/google_fonts.dart';
-
 import 'home_content.dart'; 
 import 'add_task_page.dart'; 
 import 'task_item.dart';
@@ -10,7 +9,8 @@ import 'persona_item.dart';
 import 'package:frontend/persona/persona_page.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({Key? key}) : super(key: key);
+  final String userName;
+  const HomePage({Key? key, required this.userName}) : super(key: key);
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -30,61 +30,58 @@ class _HomePageState extends State<HomePage> {
   void _deleteTask(TaskItem task) => setState(() => _myTasks.remove(task));
 
   void _markAsDone(TaskItem task) {
-  setState(() {
-    task.isCompleted = true;
-  });
+    setState(() {
+      task.isCompleted = true;
+    });
 
-  OverlayState? overlayState = Overlay.of(context);
-  late OverlayEntry overlayEntry;
+    OverlayState? overlayState = Overlay.of(context);
+    late OverlayEntry overlayEntry;
 
-  overlayEntry = OverlayEntry(
-    builder: (context) => Positioned(
-      top: MediaQuery.of(context).padding.top + 10,
-      left: 20,
-      right: 20,
-      child: Material(
-        color: Colors.transparent,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: const Color(0xFFE8F5E9),
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: const Color(0xFFC8E6C9), width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              )
-            ],
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.check_circle, color: Color(0xFF2E7D32), size: 24),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Task marked as done! 🎉',
-                  style: GoogleFonts.inter(
-                    color: const Color(0xFF1B5E20),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
+    overlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        top: MediaQuery.of(context).padding.top + 10,
+        left: 20,
+        right: 20,
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE8F5E9),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: const Color(0xFFC8E6C9), width: 1.5),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                )
+              ],
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.check_circle, color: Color(0xFF2E7D32), size: 24),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Task marked as done! 🎉',
+                    style: GoogleFonts.inter(
+                      color: const Color(0xFF1B5E20),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
 
-  overlayState.insert(overlayEntry);
-
-  Future.delayed(const Duration(seconds: 2), () {
-    overlayEntry.remove();
-  });
-}
+    overlayState.insert(overlayEntry);
+    Future.delayed(const Duration(seconds: 2), () => overlayEntry.remove());
+  }
 
   void _editTask(TaskItem task) async {
     final int index = _myTasks.indexOf(task);
@@ -118,6 +115,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final List<Widget> pages = [
       HomeContent(
+        name: widget.userName,
         tasks: _myTasks, 
         personas: _myPersonas,
         onDelete: _deleteTask, 
@@ -134,7 +132,7 @@ class _HomePageState extends State<HomePage> {
       StatsPage(
         tasks: _myTasks, 
         personas: _myPersonas),
-      const ProfilePage(),
+      ProfilePage(initialName: widget.userName),
     ];
 
     return Scaffold(
