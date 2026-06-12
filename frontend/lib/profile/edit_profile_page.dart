@@ -1,15 +1,19 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:image_picker/image_picker.dart';
 
 class EditProfilePage extends StatefulWidget {
-  // Logic from Code 2: Accept current data
   final String currentName;
   final String currentBio;
+  final String currentAvatar;
 
   const EditProfilePage({
     super.key,
     required this.currentName,
     required this.currentBio,
+    required this.currentAvatar,
   });
 
   @override
@@ -17,15 +21,17 @@ class EditProfilePage extends StatefulWidget {
 }
 
 class _EditProfilePageState extends State<EditProfilePage> {
-  // Logic from Code 2: Initialize controllers with passed data
   late TextEditingController _nameController;
   late TextEditingController _bioController;
+  late String _avatarUrl;
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.currentName);
     _bioController = TextEditingController(text: widget.currentBio);
+    _avatarUrl = widget.currentAvatar;
   }
 
   @override
@@ -35,15 +41,54 @@ class _EditProfilePageState extends State<EditProfilePage> {
     super.dispose();
   }
 
+  Future<void> _pickImage() async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+    
+    if (image != null) {
+      setState(() {
+        _avatarUrl = image.path;
+      });
+    }
+  }
+
+  Future<void> _saveProfile() async {
+    setState(() => _isLoading = true);
+    try {
+      await Supabase.instance.client.auth.updateUser(
+        UserAttributes(
+          data: {
+            'nickname': _nameController.text.trim(),
+            'bio': _bioController.text.trim(),
+            'avatar_url': _avatarUrl,
+          },
+        ),
+      );
+      if (mounted) {
+        Navigator.pop(context, {
+          'name': _nameController.text.trim(),
+          'bio': _bioController.text.trim(),
+          'avatar_url': _avatarUrl,
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to save profil: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // UI from Code 1: Background color
       backgroundColor: const Color(0xFFFFF5F7),
       body: SafeArea(
         child: Column(
           children: [
-            // UI from Code 1: Custom Header
             Padding(
               padding: const EdgeInsets.all(20.0),
               child: Row(
@@ -69,7 +114,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
                 child: Column(
                   children: [
-                    // UI from Code 1: Styled Card Container
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(24),
@@ -82,27 +126,33 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Center(
-                            child: Stack(
-                              alignment: Alignment.bottomRight,
-                              children: [
-                                CircleAvatar(
-                                  radius: 60,
-                                  backgroundColor: const Color(0xFFE0E0E0),
-                                  child: Icon(Icons.person, size: 80, color: Colors.white.withOpacity(0.9)),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
+                            child: GestureDetector(
+                              onTap: _pickImage,
+                              child: Stack(
+                                alignment: Alignment.bottomRight,
+                                children: [
+                                  CircleAvatar(
+                                    radius: 60,
+                                    backgroundColor: const Color(0xFFE0E0E0),
+                                    backgroundImage: _avatarUrl.isNotEmpty ? FileImage(File(_avatarUrl)) : null,
+                                    child: _avatarUrl.isEmpty 
+                                        ? Icon(Icons.person, size: 80, color: Colors.white.withOpacity(0.9))
+                                        : null,
                                   ),
-                                  child: const CircleAvatar(
-                                    radius: 14,
-                                    backgroundColor: Color(0xFFFFC0D9),
-                                    child: Icon(Icons.camera_alt_outlined, size: 16, color: Colors.white),
+                                  Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const CircleAvatar(
+                                      radius: 14,
+                                      backgroundColor: Color(0xFFFFC0D9),
+                                      child: Icon(Icons.camera_alt_outlined, size: 16, color: Colors.white),
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                           const SizedBox(height: 30),
@@ -113,7 +163,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    // UI from Code 1: Gradient Button
                     Container(
                       height: 56,
                       width: double.infinity,
@@ -126,13 +175,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         ),
                       ),
                       child: ElevatedButton(
-                        // Logic from Code 2: Return data on save
-                        onPressed: () {
-                          Navigator.pop(context, {
-                            'name': _nameController.text,
-                            'bio': _bioController.text,
-                          });
-                        },
+                        onPressed: _isLoading ? null : _saveProfile,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           shadowColor: Colors.transparent,
@@ -140,14 +183,20 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        child: Text(
-                          'Save profile',
-                          style: GoogleFonts.inter(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                            color: Colors.black87,
-                          ),
-                        ),
+                        child: _isLoading
+                            ? const SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(color: Colors.black87, strokeWidth: 2.5),
+                              )
+                            : Text(
+                                'Save profile',
+                                style: GoogleFonts.inter(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                  color: Colors.black87,
+                                ),
+                              ),
                       ),
                     ),
                   ],
@@ -157,7 +206,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
           ],
         ),
       ),
-      // UI from Code 1: Bottom Navigation Bar
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         currentIndex: 3,

@@ -37,9 +37,25 @@ class PersonaPage extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Personas 🎭',
-                    style: GoogleFonts.inter(fontSize: 32, fontWeight: FontWeight.w800, color: const Color(0xFF2D2D2D)),
+                  Row(
+                    children: [
+                      Text(
+                        'Personas ',
+                        style: GoogleFonts.inter(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF2D2D2D),
+                        ),
+                      ),
+                      const Text(
+                        '🎭',
+                        style: TextStyle(
+                          fontSize: 32,
+                          fontFamily: 'Segoe UI Emoji',
+                          fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'],
+                        ),
+                      ),
+                    ],
                   ),
                   FloatingActionButton.small(
                     onPressed: () async {
@@ -75,7 +91,14 @@ class PersonaPage extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          Text(persona.emoji, style: const TextStyle(fontSize: 28)),
+                          Text(
+                            persona.emoji,
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontFamily: 'Segoe UI Emoji',
+                              fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'],
+                            ),
+                          ),
                           const SizedBox(width: 16),
                           Expanded(
                             child: Column(

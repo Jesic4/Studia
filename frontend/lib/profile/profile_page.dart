@@ -1,5 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:frontend/screens/splash.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:frontend/main.dart'; 
 import 'edit_profile_page.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -12,12 +16,18 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   late String _name;
-  String _bio = 'Study enthusiast 🌷';
+  late String _bio;
+  late String _email;
+  late String _avatarUrl;
 
   @override
   void initState() {
     super.initState();
+    final user = Supabase.instance.client.auth.currentUser;
     _name = widget.initialName;
+    _email = user?.email ?? 'Unknown Email';
+    _bio = user?.userMetadata?['bio'] as String? ?? '';
+    _avatarUrl = user?.userMetadata?['avatar_url'] as String? ?? '';
   }
 
   @override
@@ -52,37 +62,56 @@ class _ProfilePageState extends State<ProfilePage> {
                   children: [
                     Row(
                       children: [
-                        const CircleAvatar(
+                        CircleAvatar(
                           radius: 40,
-                          backgroundImage: AssetImage("images/user.png"),
+                          backgroundColor: Colors.grey.shade200,
+                          backgroundImage: _avatarUrl.isNotEmpty ? FileImage(File(_avatarUrl)) : null,
+                          child: _avatarUrl.isEmpty 
+                              ? const Icon(Icons.person, size: 40, color: Colors.grey)
+                              : null,
                         ),
                         const SizedBox(width: 16),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _name,
-                              style: GoogleFonts.inter(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black87,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _name,
+                                style: GoogleFonts.inter(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black87,
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                            Text(
-                              _bio,
-                              style: GoogleFonts.inter(
-                                fontSize: 14,
-                                color: Colors.black54,
-                              ),
-                            ),
-                          ],
+                              if (_bio.isNotEmpty)
+                                Text(
+                                  _bio,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 14,
+                                    color: Colors.black54,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 2,
+                                )
+                              else
+                                Text(
+                                  'No bio added yet',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 14,
+                                    color: Colors.grey.shade400,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 24),
                     _infoTile(Icons.person_outline, 'Name', _name),
                     const SizedBox(height: 12),
-                    _infoTile(Icons.email_outlined, 'Email', 'Jes@gmail.com'),
+                    _infoTile(Icons.email_outlined, 'Email', _email),
                   ],
                 ),
               ),
@@ -95,6 +124,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       builder: (context) => EditProfilePage(
                         currentName: _name,
                         currentBio: _bio,
+                        currentAvatar: _avatarUrl,
                       ),
                     ),
                   );
@@ -103,6 +133,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     setState(() {
                       _name = result['name']!;
                       _bio = result['bio']!;
+                      _avatarUrl = result['avatar_url']!;
                     });
                   }
                 },
@@ -124,7 +155,16 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
               const SizedBox(height: 12),
               ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () async {
+                  await Supabase.instance.client.auth.signOut();
+                  if (mounted) {
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(builder: (context) => const Splash()),
+                      (route) => false,
+                    );
+                  }
+                },
                 icon: const Icon(Icons.logout, color: Colors.white),
                 label: Text(
                   'Logout',

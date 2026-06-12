@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/screens/splash.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:frontend/main.dart'; 
 import 'persona_item.dart';
 import 'task_item.dart';
 
@@ -34,7 +37,9 @@ class _HomeContentState extends State<HomeContent> {
       _selectedCategoryIndex = 0;
     }
 
-    PersonaItem selectedPersona = widget.personas[_selectedCategoryIndex];
+    PersonaItem selectedPersona = widget.personas.isNotEmpty 
+        ? widget.personas[_selectedCategoryIndex]
+        : PersonaItem(label: 'None', emoji: '❓', activeColor: Colors.grey);
 
     List<TaskItem> filteredTasks = widget.tasks
         .where((task) => task.persona.label == selectedPersona.label)
@@ -44,22 +49,16 @@ class _HomeContentState extends State<HomeContent> {
       if (a.isCompleted != b.isCompleted) {
         return a.isCompleted ? 1 : -1;
       }
-
       DateTime parseDate(String dateStr) {
         if (dateStr == 'No Date' || dateStr.isEmpty) return DateTime(2100);
         try {
           List<String> parts = dateStr.split('/');
           if (parts.length == 3) {
-            return DateTime(
-              int.parse(parts[2]),
-              int.parse(parts[1]),
-              int.parse(parts[0]),
-            );
+            return DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
           }
         } catch (e) {}
         return DateTime(2100);
       }
-
       return parseDate(a.deadline).compareTo(parseDate(b.deadline));
     });
 
@@ -71,26 +70,45 @@ class _HomeContentState extends State<HomeContent> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Column(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 10),
-                  Text(
-                    'Hi, ${widget.name}',
-                    style: GoogleFonts.inter(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF2D2D2D),
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 10),
+                      Text(
+                        'Hi, ${widget.name}',
+                        style: GoogleFonts.inter(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF2D2D2D),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        "Let's finish our task together!",
+                        style: GoogleFonts.inter(
+                          fontSize: 16,
+                          color: const Color(0xFF7A7A7A),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    "Let's finish our task together!",
-                    style: GoogleFonts.inter(
-                      fontSize: 16,
-                      color: const Color(0xFF7A7A7A),
-                      fontWeight: FontWeight.w500,
-                    ),
+                  IconButton(
+                    onPressed: () async {
+                      await Supabase.instance.client.auth.signOut();
+                      if (mounted) {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(builder: (context) => const Splash()),
+                          (route) => false,
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.logout, color: Color(0xFFFF5C5C), size: 28),
                   ),
                 ],
               ),
@@ -108,29 +126,29 @@ class _HomeContentState extends State<HomeContent> {
                     child: GestureDetector(
                       onTap: () => setState(() => _selectedCategoryIndex = index),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 10,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                         decoration: BoxDecoration(
                           color: isSelected ? category.activeColor : Colors.white,
                           borderRadius: BorderRadius.circular(25),
-                          border: isSelected
-                              ? null
-                              : Border.all(color: Colors.grey.shade300),
+                          border: isSelected ? null : Border.all(color: Colors.grey.shade300),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(category.emoji, style: const TextStyle(fontSize: 14)),
+                            Text(
+                              category.emoji, 
+                              style: const TextStyle(
+                                fontSize: 14, 
+                                fontFamily: 'Segoe UI Emoji', 
+                                fontFamilyFallback: ['Noto Color Emoji', 'Apple Color Emoji']
+                              )
+                            ),
                             const SizedBox(width: 6),
                             Text(
                               category.label,
                               style: GoogleFonts.inter(
                                 color: const Color(0xFF2D2D2D),
-                                fontWeight: isSelected
-                                    ? FontWeight.w700
-                                    : FontWeight.w600,
+                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                                 fontSize: 14,
                               ),
                             ),
@@ -165,11 +183,7 @@ class _HomeContentState extends State<HomeContent> {
               Column(
                 children: filteredTasks.map((task) {
                   return Padding(
-                    padding: const EdgeInsets.only(
-                      bottom: 16.0,
-                      left: 20.0,
-                      right: 20.0,
-                    ),
+                    padding: const EdgeInsets.only(bottom: 16.0, left: 20.0, right: 20.0),
                     child: TaskCardWidget(
                       task: task,
                       onDelete: () => widget.onDelete(task),
@@ -295,13 +309,27 @@ class _TaskCardWidgetState extends State<TaskCardWidget> {
                         color: widget.task.persona.activeColor,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Text(
-                        '${widget.task.persona.emoji} ${widget.task.persona.label}',
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: const Color(0xFF2D2D2D),
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.task.persona.emoji,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontFamily: 'Segoe UI Emoji',
+                              fontFamilyFallback: ['Noto Color Emoji', 'Apple Color Emoji'],
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            widget.task.persona.label,
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF2D2D2D),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
