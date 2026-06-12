@@ -1,24 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/screens/welcome.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:frontend/home/home_page.dart'; 
+import 'package:frontend/home/home_page.dart';
+import 'package:frontend/screens/welcome.dart';
+import 'register.dart'; 
 
 final supabase = Supabase.instance.client;
-
-void main() => runApp(const MyApp());
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Splash(),
-    );
-  }
-}
 
 class Splash extends StatefulWidget {
   const Splash({super.key});
@@ -39,7 +26,6 @@ class _SplashState extends State<Splash> {
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
-      
       if (response.user != null && mounted) {
         final metadataName = response.user!.userMetadata?['nickname'] as String?;
 
@@ -58,30 +44,7 @@ class _SplashState extends State<Splash> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Login Failed: ${e.toString()}')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  Future<void> _signUp() async {
-    setState(() => _isLoading = true);
-    try {
-      final response = await supabase.auth.signUp(
-        email: _emailController.text.trim(),
-        password: _passwordController.text.trim(),
-      );
-      if (response.user != null && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Register Successfull! Click the login button.')),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to Register: ${e.toString()}')),
+          SnackBar(content: Text('Gagal Login: ${e.toString()}')),
         );
       }
     } finally {
@@ -106,11 +69,7 @@ class _SplashState extends State<Splash> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFFFD1DC),
-              Colors.white,
-              Color(0xFFE0F2FF),
-            ],
+            colors: [Color(0xFFFFD1DC), Colors.white, Color(0xFFE0F2FF)],
             stops: [0.0, 0.5, 1.0],
           ),
         ),
@@ -227,7 +186,12 @@ class _SplashState extends State<Splash> {
                   ),
                   const SizedBox(height: 25),
                   TextButton(
-                    onPressed: _isLoading ? null : _signUp,
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const Register()),
+                      );
+                    },
                     child: RichText(
                       text: TextSpan(
                         text: "Don't have an account? ",
